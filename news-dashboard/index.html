@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Aaj news dashboard</title>
-<meta name="claude:search" content="A mobile news dashboard layout with India and World tabs, metro cities, other cities and local areas, and category filters. Each story is a short headline and summary with no outside link. An editor screen reviews RSS items before they are published. Bold marigold and maroon look with illustrated lead stories. Similar to a short-news app. All stories are samples.">
+<meta name="claude:search" content="A mobile news dashboard layout with India and World tabs, metro cities, other cities and local areas, and category filters. Each story is a short headline and summary with no outside link. An approval screen shows the original item beside an AI-written headline and summary, to approve, reject or edit. Bold marigold and maroon look with illustrated lead stories. Similar to a short-news app. Sample stories show until real ones are added.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c0710);--ink:light-dark(#2a0713,#fff1dc);--soft:light-dark(#6d4a55,#d3adb4);--line:light-dark(#ecdfe2,#46202d);--field:light-dark(#ffc220,#5a0f2a);--on:light-dark(#3d0819,#ffe6ae);--sun:light-dark(#fff0b8,#ffc220);--far:light-dark(#f7a413,#7a1a3b);--near:light-dark(#7a1233,#2b0614);--key:light-dark(#c4164a,#ffc220);--act:light-dark(#7a1233,#ffc220);--onact:light-dark(#fff,#3d0819)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;padding-bottom:24px}
 h1,h2,h3,p{margin:0}h1,h2,h3,.k,.tabs button{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.12}
 button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;min-height:44px;cursor:pointer}
 :focus-visible{outline:3px solid var(--key);outline-offset:-3px}
@@ -45,25 +45,29 @@ article .m{align-self:center}
 .item h3{font-size:18px;margin-bottom:4px}
 label{display:flex;justify-content:space-between;font-weight:700;margin-top:8px}label span{font-weight:400;font-size:14px;color:var(--soft)}
 .item input,.item textarea{width:100%;background:transparent;border:1.5px solid var(--soft);border-radius:8px;padding:10px 12px;font-size:17px;resize:vertical}
-.btns{display:flex;gap:10px;margin-top:12px}.btns button{padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--act)}.btns .go{background:var(--act);color:var(--onact)}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
-nav div{display:flex}nav button{flex:1;min-height:60px;font-weight:700;color:var(--soft);display:grid;justify-items:center;align-content:center;font-size:14px}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-pressed=true]{color:var(--key)}
+.pane{border-radius:12px;padding:14px;background:light-dark(#f8f1f2,#2d0e1b)}.pane.ai{background:var(--field);color:var(--on)}.pane.ai .m{color:inherit}.pane p{overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.btns button{padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--act)}.btns .go{background:var(--act);color:var(--onact)}
+nav{position:sticky;top:0;z-index:5;background:var(--field);color:var(--on)}
+nav div{display:flex;gap:6px;padding-block:8px}nav button{flex:1;min-height:46px;border-radius:23px;font-weight:700;padding:0 6px}
+nav [aria-pressed=true]{background:var(--act);color:var(--onact)}
+nav b{display:inline-block;min-width:23px;line-height:23px;border-radius:12px;background:#c4164a;color:#fff;font-size:14px;margin-left:6px;padding:0 6px}
+#alert{display:block;width:100%;background:#c4164a;color:#fff;font-weight:700;padding:10px 16px}
+.brk{color:var(--key);font-weight:700}#hero .brk{color:inherit}
 #note{padding:26px 0 10px;font-size:14px;color:var(--soft)}
 </style></head><body>
 <header><div class="w"><div class="bar"><h1>Aaj</h1><p id="date"></p><button id="lang"></button></div>
-<div class="tabs" id="tabs"></div></div></header>
+</div></header>
+<nav><div class="w" id="nav"></div></nav>
 <main>
-<div id="news"><div id="filters" class="w"><div class="row" id="groups"></div><div class="row" id="places"></div><div class="row" id="cats"></div></div><div id="hero"></div><div class="w" id="feed"></div></div>
+<div id="news"><div class="tabs w" id="tabs"></div><button id="alert" data-v="desk"></button><div id="filters" class="w"><div class="row" id="groups"></div><div class="row" id="places"></div><div class="row" id="cats"></div></div><div id="hero"></div><div class="w" id="feed"></div></div>
 <div id="kept" class="w" hidden></div><div id="desk" class="w" hidden></div>
 <p id="note" class="w">Layout sample: every story, number and temperature here is made up. Live RSS is not connected yet.</p>
 </main>
-<nav><div class="w" id="nav"></div></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS=[['Weather','Mausam'],['Transport','Transport'],['Business','Business'],['Sports','Khel'],['Tech','Tech'],['Health','Sehat'],['Education','Padhai'],['City life','Shehar']];
-const GROUPS=[['all','All India','Poora India'],['metro','Metro cities','Metro shehar'],['other','Other cities','Baaki shehar'],['local','Local','Local']];
-const PL={metro:['Delhi','Mumbai','Bengaluru','Chennai','Kolkata','Hyderabad'],other:['Jaipur','Lucknow','Chandigarh','Patna','Indore','Kochi'],local:['Dwarka','Rohini','Gurugram','Noida'],world:['Asia','Middle East','Europe','Americas','Africa']};
+const GROUPS=[['all','All India','Poora India'],['metro','Metro cities','Metro shehar'],['other','Other cities','Baaki shehar'],['local','Delhi local','Delhi local']];
+const PL={metro:['Delhi','Mumbai','Bengaluru','Chennai','Kolkata','Hyderabad'],other:['Jaipur','Lucknow','Chandigarh','Patna','Indore','Kochi'],local:['Uttam Nagar','Hauz Khas','Lajpat Nagar','Najafgarh','ITO','Azadpur','Dwarka','Rohini'],world:['Asia','Middle East','Europe','Americas','Africa']};
 // group, place, category, key figure, minutes ago, feeds, English headline, summary, Hinglish headline, summary
 const N=[
 ['metro','Delhi','Weather','6°C',12,4,'Delhi has its coldest day of the season','Minimum fell to 6°C. Dense fog is likely till 9 am, so keep extra travel time.','Aaj Delhi mein sabse thanda din','Temperature 6 degree tak gira. Subah 9 baje tak ghana kohra, thoda jaldi niklein.'],
@@ -82,8 +86,12 @@ const N=[
 ['other','Kochi','Business','+15%',175,2,'Kochi port handles more cargo','Container traffic rose 15% this quarter as new routes started.','Kochi port par cargo badha','Naye routes se is quarter container traffic 15% badha.'],
 ['local','Dwarka','City life','6 hours',18,1,'Water supply cut in Dwarka tomorrow','Sectors 6 to 12 get no supply from 10 am to 4 pm. Store water tonight.','Dwarka mein kal paani band','Sector 6 se 12 mein 10 se 4 baje tak supply nahi. Aaj raat paani bhar lein.'],
 ['local','Rohini','Health','8 pm',90,1,'Rohini clinic extends its hours','The neighbourhood clinic now stays open till 8 pm on weekdays.','Rohini clinic ab der tak khula','Mohalla clinic weekdays par ab raat 8 baje tak khula rahega.'],
-['local','Gurugram','Transport','20 min',30,2,'Road repair slows Gurugram traffic','One lane is shut near the main crossing. Expect 20 extra minutes.','Gurugram mein road repair se jam','Main crossing ke paas ek lane band. 20 minute extra lag sakte hain.'],
-['local','Noida','City life','Saturday',150,1,'Weekend market returns to Noida','The Saturday market reopens with food, plants and handmade goods.','Noida ka weekend market phir shuru','Saturday market mein khaana, paudhe aur handmade saamaan milega.'],
+['local','Uttam Nagar','Transport','2 hours',8,2,'Traffic jam at Uttam Nagar crossing','A broken-down bus has blocked one side. Clearing may take two hours.','Uttam Nagar chowk par lamba jam','Kharab bus se ek taraf ka raasta band. Khulne mein 2 ghante lag sakte hain.'],
+['local','Hauz Khas','City life','9 pm',34,1,'Hauz Khas market gets new parking rules','Roadside parking is not allowed after 9 pm. Use the paid lot nearby.','Hauz Khas mein parking ke naye niyam','Raat 9 baje ke baad sadak par parking nahi. Paas ki paid parking use karein.'],
+['local','Lajpat Nagar','Business','11 pm',52,2,'Lajpat Nagar market open late','Shops will stay open till 11 pm this week for winter shopping.','Lajpat Nagar market der raat tak khula','Winter shopping ke liye is hafte dukaanein raat 11 baje tak.'],
+['local','Najafgarh','City life','5 hours',22,1,'Power cut in Najafgarh today','Supply will be off for five hours in some colonies for repair work.','Najafgarh mein aaj bijli band','Repair ke kaaran kuch colonies mein 5 ghante bijli nahi.'],
+['local','ITO','Transport','1 lane',14,2,'One lane shut near ITO','Drain repair is on. Drivers should take the Ring Road till evening.','ITO ke paas ek lane band','Naale ki repair chal rahi hai. Shaam tak Ring Road se jaayein.'],
+['local','Azadpur','Business','-20%',38,2,'Vegetable prices fall at Azadpur mandi','Wholesale rates are down 20% this week as more trucks arrive.','Azadpur mandi mein sabzi sasti','Zyada trucks aane se thok daam is hafte 20% gire.'],
 ['','India','Business','₹28/kg',45,3,'Tomato prices ease in most cities','Average retail price is ₹28 a kg as fresh supply reaches markets.','Tamatar hua sasta','Nayi fasal aane se average daam ₹28 kilo ho gaya.'],
 ['','India','Sports','7 wickets',50,5,'India win the second T20','India chased the target with two overs left and level the series.','India ne doosra T20 jeeta','2 over baaki rehte target poora, series ab barabar.'],
 ['','India','Education','15 Feb',120,4,'Board exam dates announced','Exams start on 15 February. Practicals finish in January.','Board exam ki date aa gayi','Exam 15 February se. Practical January mein poore honge.'],
@@ -101,15 +109,20 @@ const RAW=[
 ];
 const mk=(a,i,p)=>({id:p+i,g:a[0],p:a[1],c:a[2],k:a[3],m:a[4],n:a[5],t:a.slice(6,10),raw:a.slice(10)});
 const base=N.map((a,i)=>mk(a,i,'n')),queue=RAW.map((a,i)=>mk(a,i,'q'));
-let S={v:'news',tab:'india',g:'all',p:'',c:'',l:0,saved:['n4'],st:{},d:{}};
+let S={v:'news',tab:'india',g:'all',p:'',c:'',l:0,saved:['n4'],st:{},d:{},ed:''};
+let live=null,db=null,state='wait',msg='';
 const store=()=>{try{localStorage.aaj=JSON.stringify({l:S.l,saved:S.saved})}catch(e){}};
 const L=(e,h)=>S.l?h:e,cat=c=>CATS.find(x=>x[0]===c)[S.l];
 const draft=q=>S.d[q.id]||q.t;
-const all=()=>[...queue.filter(q=>S.st[q.id]==='pub').map(q=>({...q,t:draft(q)})),...base];
+const BRK=['n14','n16','n20'];
+const items=()=>live||[...queue.map(q=>({...q,st:S.st[q.id]||'pending'})),...base];
+const waiting=()=>state==='ok'?items().filter(q=>q.st==='pending').length:0;
+const all=()=>state==='ok'?items().filter(q=>!q.st||q.st==='pub').map(q=>({...q,t:draft(q)})):[];
 const ago=m=>m<60?m+L(' min ago',' min pehle'):Math.floor(m/60)+L(' hr ago',' ghante pehle');
 const btn=(k,v,on,t)=>`<button data-${k}="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
 const save=s=>`<button class="save" data-save="${s.id}" aria-pressed="${S.saved.includes(s.id)}">${S.saved.includes(s.id)?'Saved':'Save'}</button>`;
-const meta=s=>`<p class="m">${esc(s.p)} · ${ago(s.m)}</p>`;
+const brk=s=>s.b||BRK.includes(s.id)?`<span class="brk">${L('Breaking','Taaza khabar')}</span> · `:'';
+const meta=s=>`<p class="m">${brk(s)}${esc(s.p)} · ${ago(s.m)}</p>`;
 const card=s=>`<article><h3>${esc(s.t[S.l*2])}</h3><p class="k">${esc(s.k)}</p><p class="s">${esc(s.t[S.l*2+1])}</p>${meta(s)}${save(s)}</article>`;
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const ground='<path d="M0 172Q200 158 400 172V190H0Z" fill="var(--near)"/>';
@@ -121,6 +134,7 @@ globe:`<circle cx="250" cy="150" r="128" fill="var(--near)"/><g fill="none" stro
 city:`<circle cx="310" cy="74" r="38" fill="var(--sun)"/>${far}<path fill="var(--near)" d="M40 174v-60h12v-10a16 16 0 0 1 32 0v10h12v60ZM112 174V84h36v90ZM160 174v-50h40v50ZM212 174V96l20-20 20 20v78ZM266 174v-44h44v44ZM322 174v-64h30v64ZM67 88V72h2v16Z"/><g fill="var(--far)">${rep(9,i=>`<rect x="${119+i%3*9}" y="${94+Math.floor(i/3)*18}" width="5" height="9"/>`)}</g>${ground}`};
 const scene=s=>ART[s.g==='world'?'globe':['Mumbai','Kolkata','Kochi'].includes(s.p)?'bridge':['Delhi','India'].includes(s.p)?'gate':'city'];
 function news(){
+ const n=waiting();$('alert').hidden=!n;$('alert').textContent=n+L(' stories need your approval',' khabar aapke approval ke liye');
  const w=S.tab==='world',g=w?'world':S.g,L0=all().filter(s=>w?s.g==='world':s.g!=='world'&&(g==='all'||s.g===g));
  $('groups').hidden=w;$('groups').innerHTML=GROUPS.map(x=>btn('g',x[0],x[0]===S.g,x[1+S.l])).join('');
  $('places').hidden=!PL[g];$('places').innerHTML=PL[g]?btn('p','',!S.p,L('All','Sab'))+PL[g].map(x=>btn('p',x,x===S.p,x)).join(''):'';
@@ -128,28 +142,33 @@ function news(){
  $('cats').innerHTML=btn('c','',!S.c,L('All news','Sab khabar'))+CATS.filter(c=>c[0]===S.c||here.some(s=>s.c===c[0])).map(c=>btn('c',c[0],c[0]===S.c,c[S.l])).join('');
  const list=here.filter(s=>!S.c||s.c===S.c),h=list.find(s=>s.id==='n0')||list[0];
  $('hero').hidden=!h;
- if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)} ${save(h)}</p></div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
- $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for this selection.','Yahan bas itni hi khabar hai.'):L('No stories here yet. Try All news.','Yahan abhi koi khabar nahi. Sab khabar dekhein.')}</p>`;
+ if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${brk(h)}${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)} ${save(h)}</p></div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
+ $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for this selection.','Yahan bas itni hi khabar hai.'):state==='wait'?L('Loading news…','Khabar aa rahi hai…'):state==='err'?L('Could not load news. Please reopen the page.','Khabar load nahi hui. Page dobara kholein.'):L('No approved stories here yet.','Yahan abhi koi approved khabar nahi.')}</p>`;
 }
 function kept(){const r=all().filter(s=>S.saved.includes(s.id));$('kept').innerHTML=`<h2>${L('Saved stories','Saved khabar')}</h2><div class="list">${r.map(card).join('')}</div>`+(r.length?'':`<p class="none">${L('Tap Save on any story to keep it here.','Kisi bhi khabar par Save dabayein.')}</p>`)}
 function desk(){
- const left=queue.filter(q=>!S.st[q.id]).length;
- $('desk').innerHTML=`<h2>${left?left+L(' stories to check',' khabar check karni hai'):L('All stories checked','Sab khabar check ho gayi')}</h2><p>${L('Each RSS item arrives with a short draft. Edit the draft, then publish it to the dashboard.','RSS se khabar aati hai, saath mein chhota draft. Draft theek karein, phir publish karein.')}</p>`+queue.map(q=>{
- const st=S.st[q.id],t=draft(q);
- if(st)return`<div class="item"><div><h3>${esc(t[S.l*2])}</h3><p class="m">${st==='pub'?L('Published to the dashboard','Dashboard par publish ho gayi'):L('Skipped','Chhod di')}</p></div><div class="btns"><button data-st="${q.id}:">Undo</button></div></div>`;
- return`<div class="item"><div><p class="m">${L('From RSS','RSS se')} · ${q.p} · ${cat(q.c)} · ${ago(q.m)}</p><h3>${esc(q.raw[0])}</h3><p>${esc(q.raw[1])}</p></div><div>${[['Headline',70],[L('Summary','Chhoti khabar'),140]].map((f,i)=>{const id=q.id+'-'+i,v=t[S.l*2+i],a=`id="${id}" data-d="${i}" maxlength="${f[1]}"`;return`<label for="${id}">${f[0]}<span id="${id}-n">${v.length}/${f[1]}</span></label>`+(i?`<textarea rows="3" ${a}>${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`)}).join('')}<div class="btns"><button class="go" data-st="${q.id}:pub">Publish</button><button data-st="${q.id}:skip">Skip</button></div></div></div>`}).join('');
+ const all=items().filter(q=>q.st),wait=all.filter(q=>q.st==='pending'),done=all.filter(q=>q.st!=='pending').slice(0,10);
+ $('desk').innerHTML=(state!=='ok'?`<p class="none">${L('Approvals are not loaded.','Approval list load nahi hui.')}</p>`:`<h2>${wait.length?wait.length+L(' to approve',' approve karni hain'):L('Nothing left to approve','Sab approve ho gaya')}</h2>`)+(msg?`<p class="brk">${esc(msg)}</p>`:'')+(state==='ok'?wait:[]).map(q=>{
+ const t=draft(q),ed=S.ed===q.id;
+ return`<div class="item"><div class="pane"><p class="m">${L('Original news','Original khabar')}${q.src?' · '+esc(q.src):''}</p><h3>${esc(q.raw[0])}</h3><p>${esc(q.raw[1])}</p></div><div><div class="pane ai"><p class="m">${L('AI draft','AI ka draft')} · ${esc(q.p)} · ${cat(q.c)} · ${esc(q.k)}</p>${ed?[[L('Headline','Headline'),70],[L('Summary','Summary'),140]].map((f,i)=>{const id=q.id+'-'+i,v=t[S.l*2+i],a=`id="${id}" data-q="${q.id}" data-d="${i}" maxlength="${f[1]}"`;return`<label for="${id}">${f[0]}<span id="${id}-n">${v.length}/${f[1]}</span></label>`+(i?`<textarea rows="3" ${a}>${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`)}).join(''):`<h3>${esc(t[S.l*2])}</h3><p>${esc(t[S.l*2+1])}</p>`}</div><div class="btns"><button class="go" data-st="${q.id}:pub">Approve</button><button data-st="${q.id}:skip">Reject</button><button data-ed="${q.id}" aria-pressed="${ed}">${ed?L('Done','Ho gaya'):'Edit'}</button></div></div></div>`}).join('')+(state==='ok'&&done.length?`<h2>${L('Already checked','Check ho chuki')}</h2>`+done.map(q=>`<div class="item"><div><h3>${esc(draft(q)[S.l*2])}</h3><p class="m">${q.st==='pub'?L('Approved','Approved, dashboard par hai'):L('Rejected','Reject ki gayi')}</p></div><div class="btns"><button data-st="${q.id}:pending">Undo</button></div></div>`).join(''):'');
 }
-const IC={news:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2ZM17 9h3v9a2 2 0 0 1-3 2M8 8h5M8 12h5M8 16h5"/>',kept:'<path d="M6 3h12v18l-6-5-6 5Z"/>',desk:'<path d="M4 20l1-5L16 4l4 4L9 19ZM13 7l4 4"/>'};
+async function setSt(id,st){
+ msg='';if(!live){S.st[id]=st;return}
+ const q=live.find(x=>x.id===id),t=draft(q);
+ try{await db.doc('stories/'+id).update({status:st,en:t.slice(0,2),hi:t.slice(2,4)});q.st=st;q.t=t;delete S.d[id]}
+ catch(e){msg=L('Could not save. Please try again.','Save nahi hua. Dobara try karein.')}
+}
 function draw(){
  document.documentElement.lang=S.l?'hi-Latn':'en';
  $('date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
  $('lang').textContent=L('Hinglish','English');
- $('tabs').hidden=S.v!=='news';$('tabs').innerHTML=btn('tab','india',S.tab==='india','India')+btn('tab','world',S.tab==='world',L('World','Duniya'));
- $('nav').innerHTML=[['news',L('News','Khabar')],['kept','Saved'],['desk','Editor']].map(x=>btn('v',x[0],x[0]===S.v,`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}`)).join('');
+ $('tabs').innerHTML=btn('tab','india',S.tab==='india','India')+btn('tab','world',S.tab==='world',L('World','Duniya'));
+ $('nav').innerHTML=[['news',L('News','Khabar')],['kept','Saved'],['desk','Approve'+(waiting()?`<b>${waiting()}</b>`:'')]].map(x=>btn('v',x[0],x[0]===S.v,x[1])).join('');
+ $('note').hidden=!!live||state!=='ok';
  for(const v of['news','kept','desk'])$(v).hidden=v!==S.v;
  ({news,kept,desk})[S.v]();
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  const pos=['groups','places','cats'].map(i=>$(i).scrollLeft),key=Object.keys(d)[0],val=d[key];
  if(b.id==='lang'){S.l=1-S.l;store()}
@@ -159,12 +178,25 @@ document.addEventListener('click',e=>{
  else if(key==='p'){S.p=val;S.c=''}
  else if(key==='c')S.c=val;
  else if(key==='save'){S.saved=S.saved.includes(val)?S.saved.filter(x=>x!==val):[...S.saved,val];store()}
- else if(key==='st'){const[i,s]=val.split(':');if(s)S.st[i]=s;else delete S.st[i]}
+ else if(key==='st'){const[i,s]=val.split(':');b.disabled=true;await setSt(i,s)}
+ else if(key==='ed')S.ed=S.ed===val?'':val;
  else return;
  draw();['groups','places','cats'].forEach((i,n)=>$(i).scrollLeft=pos[n]);
  if(b.id!=='lang')document.querySelector(`[data-${key}="${CSS.escape(val)}"]`)?.focus({preventScroll:true});
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.d)return;const id=t.id.split('-')[0],q=queue.find(x=>x.id===id),a=[...draft(q)];a[S.l*2+ +t.dataset.d]=t.value;S.d[id]=a;$(t.id+'-n').textContent=t.value.length+'/'+t.maxLength});
-const start=d=>{try{Object.assign(S,JSON.parse(localStorage.aaj||'{}'))}catch(e){}if(d&&d.v)Object.assign(S,d);draw()};
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.d)return;const id=t.dataset.q,q=items().find(x=>x.id===id),a=[...draft(q)];a[S.l*2+ +t.dataset.d]=t.value;S.d[id]=a;$(t.id+'-n').textContent=t.value.length+'/'+t.maxLength});
+const start=d=>{try{Object.assign(S,JSON.parse(localStorage.aaj||'{}'))}catch(e){}if(d&&d.v)Object.assign(S,d);draw();load()};
+const fix=x=>{const d=x.data(),a=v=>Array.isArray(v)?v.map(String):[];const t=[...a(d.en),...a(d.hi)];while(t.length<4)t.push(t[t.length-2]||'');
+ return{id:x.id,g:String(d.g||''),p:String(d.p||'India'),c:CATS.some(c=>c[0]===d.c)?d.c:'City life',k:String(d.k||''),m:Math.max(1,Math.round((Date.now()-(+d.at||Date.now()))/6e4)),t,raw:[...a(d.raw),'',''],src:String(d.src||''),b:!!d.b,st:['pub','skip'].includes(d.status)?d.status:'pending'}};
+async function load(){
+ const show=()=>{if(!document.activeElement?.matches('input,textarea'))draw()};
+ const timer=setTimeout(()=>{if(state==='wait'){state='err';draw()}},10000);
+ try{db=await window.claude?.use?.('db')}catch(e){}
+ if(!db){clearTimeout(timer);state=window.claude?.use?'err':'ok';return draw()}
+ db.collection('stories').orderBy('at','desc').limit(200).onSnapshot(s=>{
+  if(!s.docs.length&&s.metadata?.fromCache)return;
+  clearTimeout(timer);live=s.docs.length?s.docs.map(fix):null;state='ok';show();
+ },()=>{clearTimeout(timer);if(!live){state='err';show()}});
+}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
