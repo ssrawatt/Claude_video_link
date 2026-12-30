@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Aaj news dashboard</title>
-<meta name="claude:search" content="A mobile news dashboard layout with India and World tabs, metro cities, other cities and local areas, and category filters. Each story is a short headline and summary with no outside link. An approval screen shows the original item beside an AI-written headline and summary, to approve, reject or edit. Bold marigold and maroon look with illustrated lead stories. Similar to a short-news app. Sample stories show until real ones are added.">
+<meta name="claude:search" content="A mobile news dashboard layout with India and World tabs, metro cities, other cities and local areas, and category filters. Each story is a short headline and summary. An approval screen shows the original item beside an AI-written headline and summary, to approve, reject or edit. A confirm button opens the source. Bold marigold and maroon look with illustrated lead stories. Similar to a short-news app. Sample stories show until real ones are added.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
 <style>
@@ -39,6 +39,8 @@ article h3{font-size:20px;font-weight:700}article .s{grid-column:1/-1}
 article .k{font-size:23px;font-weight:800;color:var(--key);text-align:right;max-width:112px}
 article .m{align-self:center}
 .save{justify-self:end;color:var(--key);font-weight:700;padding:0 0 0 12px}#hero .save{color:inherit;text-decoration:underline;padding:0}
+.src{display:inline-flex;align-items:center;min-height:44px;color:var(--key);font-weight:700}#hero .src{color:inherit;margin-left:14px}.act{grid-column:1/-1;display:flex;justify-content:space-between}
+#every{margin-top:12px;padding:0 20px;border-radius:22px;font-weight:700;background:var(--act);color:var(--onact)}
 .none{padding:36px 0;color:var(--soft)}
 #desk h2,#kept h2{font-size:32px;padding-top:22px}
 .item{border-top:3px solid var(--ink);margin-top:22px;padding-top:12px;display:grid;gap:18px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
@@ -110,20 +112,22 @@ const RAW=[
 const mk=(a,i,p)=>({id:p+i,g:a[0],p:a[1],c:a[2],k:a[3],m:a[4],n:a[5],t:a.slice(6,10),raw:a.slice(10)});
 const base=N.map((a,i)=>mk(a,i,'n')),queue=RAW.map((a,i)=>mk(a,i,'q'));
 let S={v:'news',tab:'india',g:'all',p:'',c:'',l:0,saved:['n4'],st:{},d:{},ed:''};
-let live=null,db=null,state='wait',msg='';
+let live=null,db=null,state='wait',msg='',sure=false;
 const store=()=>{try{localStorage.aaj=JSON.stringify({l:S.l,saved:S.saved})}catch(e){}};
 const L=(e,h)=>S.l?h:e,cat=c=>CATS.find(x=>x[0]===c)[S.l];
 const draft=q=>S.d[q.id]||q.t;
+const OLD=2880;
 const BRK=['n14','n16','n20'];
 const items=()=>live||[...queue.map(q=>({...q,st:S.st[q.id]||'pending'})),...base];
-const waiting=()=>state==='ok'?items().filter(q=>q.st==='pending').length:0;
+const waiting=()=>state==='ok'?items().filter(q=>q.st==='pending'&&q.m<OLD).length:0;
 const all=()=>state==='ok'?items().filter(q=>!q.st||q.st==='pub').map(q=>({...q,t:draft(q)})):[];
 const ago=m=>m<60?m+L(' min ago',' min pehle'):Math.floor(m/60)+L(' hr ago',' ghante pehle');
 const btn=(k,v,on,t)=>`<button data-${k}="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
 const save=s=>`<button class="save" data-save="${s.id}" aria-pressed="${S.saved.includes(s.id)}">${S.saved.includes(s.id)?'Saved':'Save'}</button>`;
 const brk=s=>s.b||BRK.includes(s.id)?`<span class="brk">${L('Breaking','Taaza khabar')}</span> · `:'';
+const link=s=>s.url?`<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${L('Confirm news','News confirm karein')}</a>`:'<span></span>';
 const meta=s=>`<p class="m">${brk(s)}${esc(s.p)} · ${ago(s.m)}</p>`;
-const card=s=>`<article><h3>${esc(s.t[S.l*2])}</h3><p class="k">${esc(s.k)}</p><p class="s">${esc(s.t[S.l*2+1])}</p>${meta(s)}${save(s)}</article>`;
+const card=s=>`<article><h3>${esc(s.t[S.l*2])}</h3><p class="k">${esc(s.k)}</p><p class="s">${esc(s.t[S.l*2+1])}</p>${meta(s)}<div class="act">${link(s)}${save(s)}</div></article>`;
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const ground='<path d="M0 172Q200 158 400 172V190H0Z" fill="var(--near)"/>';
 const far='<path d="M0 172V128h34v-14h28v26h30V104h22v38h46v-20h30v26h50v-36h26v28h32V98h24v40h36v-18h42v52Z" fill="var(--far)"/>';
@@ -135,22 +139,22 @@ city:`<circle cx="310" cy="74" r="38" fill="var(--sun)"/>${far}<path fill="var(-
 const scene=s=>ART[s.g==='world'?'globe':['Mumbai','Kolkata','Kochi'].includes(s.p)?'bridge':['Delhi','India'].includes(s.p)?'gate':'city'];
 function news(){
  const n=waiting();$('alert').hidden=!n;$('alert').textContent=n+L(' stories need your approval',' khabar aapke approval ke liye');
- const w=S.tab==='world',g=w?'world':S.g,L0=all().filter(s=>w?s.g==='world':s.g!=='world'&&(g==='all'||s.g===g));
+ const w=S.tab==='world',g=w?'world':S.g,L0=all().filter(s=>s.m<OLD&&(w?s.g==='world':s.g!=='world'&&(g==='all'||s.g===g)));
  $('groups').hidden=w;$('groups').innerHTML=GROUPS.map(x=>btn('g',x[0],x[0]===S.g,x[1+S.l])).join('');
  $('places').hidden=!PL[g];$('places').innerHTML=PL[g]?btn('p','',!S.p,L('All','Sab'))+PL[g].map(x=>btn('p',x,x===S.p,x)).join(''):'';
  const here=L0.filter(s=>!S.p||s.p===S.p);
  $('cats').innerHTML=btn('c','',!S.c,L('All news','Sab khabar'))+CATS.filter(c=>c[0]===S.c||here.some(s=>s.c===c[0])).map(c=>btn('c',c[0],c[0]===S.c,c[S.l])).join('');
  const list=here.filter(s=>!S.c||s.c===S.c),h=list.find(s=>s.id==='n0')||list[0];
  $('hero').hidden=!h;
- if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${brk(h)}${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)} ${save(h)}</p></div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
+ if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${brk(h)}${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)}</p>${save(h)}${link(h)}</div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
  $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for this selection.','Yahan bas itni hi khabar hai.'):state==='wait'?L('Loading news…','Khabar aa rahi hai…'):state==='err'?L('Could not load news. Please reopen the page.','Khabar load nahi hui. Page dobara kholein.'):L('No approved stories here yet.','Yahan abhi koi approved khabar nahi.')}</p>`;
 }
 function kept(){const r=all().filter(s=>S.saved.includes(s.id));$('kept').innerHTML=`<h2>${L('Saved stories','Saved khabar')}</h2><div class="list">${r.map(card).join('')}</div>`+(r.length?'':`<p class="none">${L('Tap Save on any story to keep it here.','Kisi bhi khabar par Save dabayein.')}</p>`)}
 function desk(){
- const all=items().filter(q=>q.st),wait=all.filter(q=>q.st==='pending'),done=all.filter(q=>q.st!=='pending').slice(0,10);
- $('desk').innerHTML=(state!=='ok'?`<p class="none">${L('Approvals are not loaded.','Approval list load nahi hui.')}</p>`:`<h2>${wait.length?wait.length+L(' to approve',' approve karni hain'):L('Nothing left to approve','Sab approve ho gaya')}</h2>`)+(msg?`<p class="brk">${esc(msg)}</p>`:'')+(state==='ok'?wait:[]).map(q=>{
+ const all=items().filter(q=>q.st),wait=all.filter(q=>q.st==='pending'&&q.m<OLD),done=all.filter(q=>q.st!=='pending').slice(0,40);
+ $('desk').innerHTML=(state!=='ok'?`<p class="none">${L('Approvals are not loaded.','Approval list load nahi hui.')}</p>`:`<h2>${wait.length?wait.length+L(' to approve',' approve karni hain'):L('Nothing left to approve','Sab approve ho gaya')}</h2>${wait.length>1?`<button id="every" data-every="1">${sure?L('Tap again to approve all ','Pakka? Dobara dabayein: ')+wait.length:L('Approve all','Sab approve karein')}</button>`:''}`)+(msg?`<p class="brk">${esc(msg)}</p>`:'')+(state==='ok'?wait:[]).map(q=>{
  const t=draft(q),ed=S.ed===q.id;
- return`<div class="item"><div class="pane"><p class="m">${L('Original news','Original khabar')}${q.src?' · '+esc(q.src):''}</p><h3>${esc(q.raw[0])}</h3><p>${esc(q.raw[1])}</p></div><div><div class="pane ai"><p class="m">${L('AI draft','AI ka draft')} · ${esc(q.p)} · ${cat(q.c)} · ${esc(q.k)}</p>${ed?[[L('Headline','Headline'),70],[L('Summary','Summary'),140]].map((f,i)=>{const id=q.id+'-'+i,v=t[S.l*2+i],a=`id="${id}" data-q="${q.id}" data-d="${i}" maxlength="${f[1]}"`;return`<label for="${id}">${f[0]}<span id="${id}-n">${v.length}/${f[1]}</span></label>`+(i?`<textarea rows="3" ${a}>${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`)}).join(''):`<h3>${esc(t[S.l*2])}</h3><p>${esc(t[S.l*2+1])}</p>`}</div><div class="btns"><button class="go" data-st="${q.id}:pub">Approve</button><button data-st="${q.id}:skip">Reject</button><button data-ed="${q.id}" aria-pressed="${ed}">${ed?L('Done','Ho gaya'):'Edit'}</button></div></div></div>`}).join('')+(state==='ok'&&done.length?`<h2>${L('Already checked','Check ho chuki')}</h2>`+done.map(q=>`<div class="item"><div><h3>${esc(draft(q)[S.l*2])}</h3><p class="m">${q.st==='pub'?L('Approved','Approved, dashboard par hai'):L('Rejected','Reject ki gayi')}</p></div><div class="btns"><button data-st="${q.id}:pending">Undo</button></div></div>`).join(''):'');
+ return`<div class="item"><div class="pane"><p class="m">${L('Original news','Original khabar')}${q.src?' · '+esc(q.src):''}</p><h3>${esc(q.raw[0])}</h3><p>${esc(q.raw[1])}</p>${link(q)}</div><div><div class="pane ai"><p class="m">${L('AI draft','AI ka draft')} · ${esc(q.p)} · ${cat(q.c)} · ${esc(q.k)}</p>${ed?[[L('Headline','Headline'),70],[L('Summary','Summary'),140]].map((f,i)=>{const id=q.id+'-'+i,v=t[S.l*2+i],a=`id="${id}" data-q="${q.id}" data-d="${i}" maxlength="${f[1]}"`;return`<label for="${id}">${f[0]}<span id="${id}-n">${v.length}/${f[1]}</span></label>`+(i?`<textarea rows="3" ${a}>${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`)}).join(''):`<h3>${esc(t[S.l*2])}</h3><p>${esc(t[S.l*2+1])}</p>`}</div><div class="btns"><button class="go" data-st="${q.id}:pub">Approve</button><button data-st="${q.id}:skip">Reject</button><button data-ed="${q.id}" aria-pressed="${ed}">${ed?L('Done','Ho gaya'):'Edit'}</button></div></div></div>`}).join('')+(state==='ok'&&done.length?`<h2>${L('Already checked','Check ho chuki')}</h2>`+done.map(q=>`<div class="item"><div><h3>${esc(draft(q)[S.l*2])}</h3><p class="m">${q.st==='pub'?L('Approved','Approved, dashboard par hai'):L('Rejected','Reject ki gayi')}</p></div><div class="btns"><button data-st="${q.id}:pending">Undo</button></div></div>`).join(''):'');
 }
 async function setSt(id,st){
  msg='';if(!live){S.st[id]=st;return}
@@ -170,7 +174,7 @@ function draw(){
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- const pos=['groups','places','cats'].map(i=>$(i).scrollLeft),key=Object.keys(d)[0],val=d[key];
+ if(!d.every)sure=false;const pos=['groups','places','cats'].map(i=>$(i).scrollLeft),key=Object.keys(d)[0],val=d[key];
  if(b.id==='lang'){S.l=1-S.l;store()}
  else if(key==='v'){S.v=val;scrollTo(0,0)}
  else if(key==='tab'){S.tab=val;S.p=S.c='';S.g='all'}
@@ -179,6 +183,7 @@ document.addEventListener('click',async e=>{
  else if(key==='c')S.c=val;
  else if(key==='save'){S.saved=S.saved.includes(val)?S.saved.filter(x=>x!==val):[...S.saved,val];store()}
  else if(key==='st'){const[i,s]=val.split(':');b.disabled=true;await setSt(i,s)}
+ else if(key==='every'){if(!sure)sure=true;else{sure=false;b.disabled=true;for(const q of items().filter(q=>q.st==='pending'&&q.m<OLD)){await setSt(q.id,'pub');if(msg)break}}}
  else if(key==='ed')S.ed=S.ed===val?'':val;
  else return;
  draw();['groups','places','cats'].forEach((i,n)=>$(i).scrollLeft=pos[n]);
@@ -187,13 +192,13 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.d)return;const id=t.dataset.q,q=items().find(x=>x.id===id),a=[...draft(q)];a[S.l*2+ +t.dataset.d]=t.value;S.d[id]=a;$(t.id+'-n').textContent=t.value.length+'/'+t.maxLength});
 const start=d=>{try{Object.assign(S,JSON.parse(localStorage.aaj||'{}'))}catch(e){}if(d&&d.v)Object.assign(S,d);draw();load()};
 const fix=x=>{const d=x.data(),a=v=>Array.isArray(v)?v.map(String):[];const t=[...a(d.en),...a(d.hi)];while(t.length<4)t.push(t[t.length-2]||'');
- return{id:x.id,g:String(d.g||''),p:String(d.p||'India'),c:CATS.some(c=>c[0]===d.c)?d.c:'City life',k:String(d.k||''),m:Math.max(1,Math.round((Date.now()-(+d.at||Date.now()))/6e4)),t,raw:[...a(d.raw),'',''],src:String(d.src||''),b:!!d.b,st:['pub','skip'].includes(d.status)?d.status:'pending'}};
+ return{id:x.id,g:String(d.g||''),p:String(d.p||'India'),c:CATS.some(c=>c[0]===d.c)?d.c:'City life',k:String(d.k||''),m:Math.max(1,Math.round((Date.now()-(+d.at||Date.now()))/6e4)),t,raw:[...a(d.raw),'',''],src:String(d.src||''),url:/^https:\/\//.test(d.url)?String(d.url):'',b:!!d.b,st:['pub','skip'].includes(d.status)?d.status:'pending'}};
 async function load(){
  const show=()=>{if(!document.activeElement?.matches('input,textarea'))draw()};
  const timer=setTimeout(()=>{if(state==='wait'){state='err';draw()}},10000);
  try{db=await window.claude?.use?.('db')}catch(e){}
  if(!db){clearTimeout(timer);state=window.claude?.use?'err':'ok';return draw()}
- db.collection('stories').orderBy('at','desc').limit(200).onSnapshot(s=>{
+ db.collection('stories').orderBy('at','desc').limit(1000).onSnapshot(s=>{
   if(!s.docs.length&&s.metadata?.fromCache)return;
   clearTimeout(timer);live=s.docs.length?s.docs.map(fix):null;state='ok';show();
  },()=>{clearTimeout(timer);if(!live){state='err';show()}});
