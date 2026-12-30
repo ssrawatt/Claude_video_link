@@ -14,6 +14,6 @@ for n,d in enumerate(D):
     for l in('en','hi'):
         if len(d[l])!=2 or len(d[l][0])>70 or len(d[l][1])>140:e.append(l+' length')
     if e:print('FIX',d['i'],e);bad=1;continue
-    o=I[d.pop('i')];d.update(o,status='pending',b=bool(d.get('b')))
+    o=I[d.pop('i')];d.update(o,status='pub',b=bool(d.get('b')))
     f=O/f'{n}.json';f.write_text(json.dumps(d,ensure_ascii=False));out.append(dict(op='set',path=f'stories/{stamp}-{n}',file_path=str(f)))
 print('FIX THE ABOVE AND RUN AGAIN' if bad else json.dumps(out))
