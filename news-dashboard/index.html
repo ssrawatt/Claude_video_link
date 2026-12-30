@@ -59,6 +59,7 @@ nav [aria-pressed=true]{background:var(--act);color:var(--onact)}
 <div id="kept" class="w" hidden></div>
 <p id="note" class="w"></p>
 </main>
+<script src="news.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS=[['Weather','Mausam'],['Transport','Transport'],['Business','Business'],['Sports','Khel'],['Tech','Tech'],['Health','Sehat'],['Education','Padhai'],['City life','Shehar']];
@@ -96,7 +97,7 @@ function news(){
  const list=here.filter(s=>!S.c||s.c===S.c),h=list.find(s=>s.id==='n0')||list[0];
  $('hero').hidden=!h;
  if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${brk(h)}${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)}</p>${save(h)}${link(h)}</div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
- $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for now.','Abhi bas itni hi khabar hai.'):state==='wait'?L('Loading news…','Khabar aa rahi hai…'):state==='err'?L('Could not load news. Please reopen the page.','Khabar load nahi hui. Page dobara kholein.'):L('No news here in the last two days.','Pichhle 2 din mein yahan koi khabar nahi.')}</p>`;
+ $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for now.','Abhi bas itni hi khabar hai.'):state==='wait'?L('Loading news…','Khabar aa rahi hai…'):state==='err'?L('Could not load news. Please reopen the page.','Khabar load nahi hui. Page dobara kholein.')+(why?' ('+esc(why)+')':''):L('No news here in the last two days.','Pichhle 2 din mein yahan koi khabar nahi.')}</p>`;
 }
 function kept(){const r=all().filter(s=>S.saved.includes(s.id));$('kept').innerHTML=`<h2>${L('Saved stories','Saved khabar')}</h2><div class="list">${r.map(card).join('')}</div>`+(r.length?'':`<p class="none">${L('Tap Save on any story to keep it here.','Kisi bhi khabar par Save dabayein.')}</p>`)}
 function draw(){
@@ -127,15 +128,20 @@ document.addEventListener('click',e=>{
 const start=d=>{try{Object.assign(S,JSON.parse(localStorage.aaj||'{}'))}catch(e){}if(d&&d.v)Object.assign(S,d);draw();load()};
 const fix=x=>{const d=x.data(),a=v=>Array.isArray(v)?v.map(String):[];const t=[...a(d.en),...a(d.hi)];while(t.length<4)t.push(t[t.length-2]||'');
  return{id:x.id,g:String(d.g||''),p:String(d.p||'India'),c:CATS.some(c=>c[0]===d.c)?d.c:'City life',k:String(d.k||''),m:Math.max(1,Math.round((Date.now()-(+d.at||Date.now()))/6e4)),t,src:String(d.src||''),url:/^https:\/\//.test(d.url)?String(d.url):'',b:!!d.b,st:d.status}};
+let why='';
 async function load(){
-
- const timer=setTimeout(()=>{if(state==='wait'){state='err';draw()}},10000);
- try{db=await window.claude?.use?.('db')}catch(e){}
- if(!db){clearTimeout(timer);state='err';return draw()}
- db.collection('stories').orderBy('at','desc').limit(1000).onSnapshot(s=>{
-  if(!s.docs.length&&s.metadata?.fromCache)return;
-  clearTimeout(timer);live=s.docs.map(fix);state='ok';draw();
- },()=>{clearTimeout(timer);if(!live){state='err';draw()}});
+ // news.js ships with the page, so news shows even where the database is not available
+ if(Array.isArray(window.NEWS)&&window.NEWS.length){live=window.NEWS.map(n=>fix({id:n.id,data:()=>n}));state='ok';draw()}
+ const fail=w=>{if(!live){why=w;state='err';draw()}};
+ const timer=setTimeout(()=>fail('slow'),10000);
+ try{
+  db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(timer);return fail('no-db')}
+  db.collection('stories').orderBy('at','desc').limit(1000).onSnapshot(s=>{
+   if(!s.docs.length||(live&&s.metadata?.fromCache))return;
+   clearTimeout(timer);live=s.docs.map(fix);state='ok';draw();
+  },e=>{clearTimeout(timer);fail(e?.code||'error')});
+ }catch(e){clearTimeout(timer);fail(e?.code||'error')}
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
