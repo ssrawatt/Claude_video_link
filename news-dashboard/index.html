@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aaj news dashboard</title>
+<meta name="claude:search" content="A mobile news dashboard layout with India and World tabs, metro cities, other cities and local areas, and category filters. Each story is a short headline and summary with no outside link. An editor screen reviews RSS items before they are published. Bold marigold and maroon look with illustrated lead stories. Similar to a short-news app. All stories are samples.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0710);--ink:light-dark(#2a0713,#fff1dc);--soft:light-dark(#6d4a55,#d3adb4);--line:light-dark(#ecdfe2,#46202d);--field:light-dark(#ffc220,#5a0f2a);--on:light-dark(#3d0819,#ffe6ae);--sun:light-dark(#fff0b8,#ffc220);--far:light-dark(#f7a413,#7a1a3b);--near:light-dark(#7a1233,#2b0614);--key:light-dark(#c4164a,#ffc220);--act:light-dark(#7a1233,#ffc220);--onact:light-dark(#fff,#3d0819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.k,.tabs button{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.12}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--key);outline-offset:-3px}
+[hidden]{display:none!important}
+.w{max-width:1000px;margin:auto;padding-inline:16px}
+header{background:var(--field);color:var(--on)}
+.bar{display:flex;align-items:center;gap:12px;padding-top:10px}
+.bar h1{font-size:32px;font-weight:800}.bar p{flex:1;font-size:14px;line-height:1.25}
+#lang{border:2px solid;border-radius:22px;padding:0 14px;font-weight:700}
+.tabs{display:flex}.tabs button{flex:1;font-size:21px;font-weight:700;border-bottom:4px solid transparent;opacity:.75}
+.tabs [aria-pressed=true]{border-color:currentColor;opacity:1}
+.row{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;padding-block:5px}.row::-webkit-scrollbar{display:none}
+.row button{flex:none;border-radius:22px;padding:0 15px;border:1.5px solid var(--line);font-weight:500}
+.row [aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}
+#filters{padding-block:8px;border-bottom:1px solid var(--line)}
+#groups button{border:0;border-radius:0;padding:0 4px;margin-right:12px;font-weight:700}
+#groups [aria-pressed=true]{background:none;color:var(--key);box-shadow:inset 0 -3px var(--key)}
+#hero{background:var(--field);color:var(--on);position:relative;overflow:hidden}
+#hero .w{position:relative;z-index:1;padding-block:16px 168px}
+#hero svg{position:absolute;inset:auto 0 0;width:100%;height:190px}
+#hero .k{font-size:clamp(60px,19vw,104px);font-weight:800;line-height:.95}
+#hero h2{font-size:clamp(27px,7.4vw,42px);font-weight:700;max-width:17em}
+#hero .s{max-width:34em;margin-top:6px;font-size:17px}
+.m{font-size:14px;color:var(--soft)}#hero .m{color:inherit;font-weight:500}
+section h2{font-size:25px;padding:26px 0 4px}
+.list{display:grid;column-gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line);align-content:start}
+article h3{font-size:20px;font-weight:700}article .s{grid-column:1/-1}
+article .k{font-size:23px;font-weight:800;color:var(--key);text-align:right;max-width:112px}
+article .m{align-self:center}
+.save{justify-self:end;color:var(--key);font-weight:700;padding:0 0 0 12px}#hero .save{color:inherit;text-decoration:underline;padding:0}
+.none{padding:36px 0;color:var(--soft)}
+#desk h2,#kept h2{font-size:32px;padding-top:22px}
+.item{border-top:3px solid var(--ink);margin-top:22px;padding-top:12px;display:grid;gap:18px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.item h3{font-size:18px;margin-bottom:4px}
+label{display:flex;justify-content:space-between;font-weight:700;margin-top:8px}label span{font-weight:400;font-size:14px;color:var(--soft)}
+.item input,.item textarea{width:100%;background:transparent;border:1.5px solid var(--soft);border-radius:8px;padding:10px 12px;font-size:17px;resize:vertical}
+.btns{display:flex;gap:10px;margin-top:12px}.btns button{padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--act)}.btns .go{background:var(--act);color:var(--onact)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{display:flex}nav button{flex:1;min-height:60px;font-weight:700;color:var(--soft);display:grid;justify-items:center;align-content:center;font-size:14px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-pressed=true]{color:var(--key)}
+#note{padding:26px 0 10px;font-size:14px;color:var(--soft)}
+</style></head><body>
+<header><div class="w"><div class="bar"><h1>Aaj</h1><p id="date"></p><button id="lang"></button></div>
+<div class="tabs" id="tabs"></div></div></header>
+<main>
+<div id="news"><div id="filters" class="w"><div class="row" id="groups"></div><div class="row" id="places"></div><div class="row" id="cats"></div></div><div id="hero"></div><div class="w" id="feed"></div></div>
+<div id="kept" class="w" hidden></div><div id="desk" class="w" hidden></div>
+<p id="note" class="w">Layout sample: every story, number and temperature here is made up. Live RSS is not connected yet.</p>
+</main>
+<nav><div class="w" id="nav"></div></nav>
+<script>{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=[['Weather','Mausam'],['Transport','Transport'],['Business','Business'],['Sports','Khel'],['Tech','Tech'],['Health','Sehat'],['Education','Padhai'],['City life','Shehar']];
+const GROUPS=[['all','All India','Poora India'],['metro','Metro cities','Metro shehar'],['other','Other cities','Baaki shehar'],['local','Local','Local']];
+const PL={metro:['Delhi','Mumbai','Bengaluru','Chennai','Kolkata','Hyderabad'],other:['Jaipur','Lucknow','Chandigarh','Patna','Indore','Kochi'],local:['Dwarka','Rohini','Gurugram','Noida'],world:['Asia','Middle East','Europe','Americas','Africa']};
+// group, place, category, key figure, minutes ago, feeds, English headline, summary, Hinglish headline, summary
+const N=[
+['metro','Delhi','Weather','6°C',12,4,'Delhi has its coldest day of the season','Minimum fell to 6°C. Dense fog is likely till 9 am, so keep extra travel time.','Aaj Delhi mein sabse thanda din','Temperature 6 degree tak gira. Subah 9 baje tak ghana kohra, thoda jaldi niklein.'],
+['metro','Delhi','Transport','42 trains',25,3,'Fog delays trains to and from Delhi','42 trains are running late, most by one to three hours. Check status before leaving.','Kohre se Delhi ki trains late','42 trains 1 se 3 ghante late hain. Ghar se nikalne se pehle status dekh lein.'],
+['metro','Mumbai','Transport','5 hours',40,2,'Sunday block on Mumbai local lines','Slow lines close for five hours of track work. Fast locals will make extra stops.','Mumbai local par Sunday ko block','Slow line 5 ghante band rahegi. Fast local extra stations par rukegi.'],
+['metro','Mumbai','Business','+8%',95,2,'Mumbai home registrations rise','December registrations are up 8% on last year, led by smaller flats.','Mumbai mein ghar ki registry badhi','December mein registry pichhle saal se 8% zyada, chhote flats sabse aage.'],
+['metro','Bengaluru','Tech','+12%',70,3,'Bengaluru tech hiring picks up','Openings grew 12% this quarter. AI and data roles saw the most demand.','Bengaluru mein tech hiring tez','Is quarter openings 12% badhi. AI aur data jobs ki demand sabse zyada.'],
+['metro','Chennai','Weather','60 mm',55,3,'Heavy rain expected in Chennai tonight','Up to 60 mm is forecast. Low-lying roads may flood by morning.','Chennai mein aaj raat tez baarish','60 mm tak baarish ka anumaan. Subah nichle ilaakon mein paani bhar sakta hai.'],
+['metro','Kolkata','City life','600 stalls',130,2,'Kolkata book fair opens next month','The fair will have 600 stalls and later closing hours on weekends.','Kolkata book fair agle mahine','600 stalls lagenge. Weekend par fair der tak khula rahega.'],
+['metro','Hyderabad','Health','150 camps',160,2,'Free health check-ups across Hyderabad','150 camps will offer blood pressure and sugar tests through January.','Hyderabad mein free health check-up','January bhar 150 camps mein BP aur sugar test muft honge.'],
+['other','Jaipur','City life','90% full',80,2,'Jaipur hotels nearly full for New Year','About 90% of rooms are booked. Fort visits are busiest before noon.','New Year par Jaipur ke hotel full','Lagbhag 90% kamre book. Kile dekhne walon ki bheed dopahar se pehle zyada.'],
+['other','Lucknow','Education','10 am',35,3,'Lucknow schools to start later','Classes up to 8 begin at 10 am this week because of the cold.','Lucknow mein school der se khulenge','Thand ke kaaran class 8 tak is hafte 10 baje se padhai.'],
+['other','Chandigarh','Weather','5°C',60,2,'Cold wave continues in Chandigarh','The night low stays near 5°C for two more days, with light wind.','Chandigarh mein sheet lehar jaari','Do din aur raat ka temperature 5 degree ke paas rahega.'],
+['other','Patna','Transport','2 lanes',110,2,'New Patna flyover opens to cars','Two lanes are open now. Heavy vehicles will be allowed after final checks.','Patna ka naya flyover khula','Abhi cars ke liye 2 lane khuli. Bhaari gaadiyan final check ke baad.'],
+['other','Indore','City life','40 buses',140,2,'Indore adds electric buses','40 electric buses join city routes, with service till 11 pm.','Indore mein nayi electric buses','40 electric buses shehar ke route par, raat 11 baje tak service.'],
+['other','Kochi','Business','+15%',175,2,'Kochi port handles more cargo','Container traffic rose 15% this quarter as new routes started.','Kochi port par cargo badha','Naye routes se is quarter container traffic 15% badha.'],
+['local','Dwarka','City life','6 hours',18,1,'Water supply cut in Dwarka tomorrow','Sectors 6 to 12 get no supply from 10 am to 4 pm. Store water tonight.','Dwarka mein kal paani band','Sector 6 se 12 mein 10 se 4 baje tak supply nahi. Aaj raat paani bhar lein.'],
+['local','Rohini','Health','8 pm',90,1,'Rohini clinic extends its hours','The neighbourhood clinic now stays open till 8 pm on weekdays.','Rohini clinic ab der tak khula','Mohalla clinic weekdays par ab raat 8 baje tak khula rahega.'],
+['local','Gurugram','Transport','20 min',30,2,'Road repair slows Gurugram traffic','One lane is shut near the main crossing. Expect 20 extra minutes.','Gurugram mein road repair se jam','Main crossing ke paas ek lane band. 20 minute extra lag sakte hain.'],
+['local','Noida','City life','Saturday',150,1,'Weekend market returns to Noida','The Saturday market reopens with food, plants and handmade goods.','Noida ka weekend market phir shuru','Saturday market mein khaana, paudhe aur handmade saamaan milega.'],
+['','India','Business','₹28/kg',45,3,'Tomato prices ease in most cities','Average retail price is ₹28 a kg as fresh supply reaches markets.','Tamatar hua sasta','Nayi fasal aane se average daam ₹28 kilo ho gaya.'],
+['','India','Sports','7 wickets',50,5,'India win the second T20','India chased the target with two overs left and level the series.','India ne doosra T20 jeeta','2 over baaki rehte target poora, series ab barabar.'],
+['','India','Education','15 Feb',120,4,'Board exam dates announced','Exams start on 15 February. Practicals finish in January.','Board exam ki date aa gayi','Exam 15 February se. Practical January mein poore honge.'],
+['world','Asia','Weather','30 cm',20,4,'Heavy snow slows Tokyo','30 cm fell overnight. Trains are running with longer gaps.','Tokyo mein bhaari barf','Raat bhar mein 30 cm barf. Trains zyada gap par chal rahi hain.'],
+['world','Europe','Transport','24 hours',48,4,'Rail strike to hit European routes','A 24-hour strike starts Friday. Cross-border trains may be cancelled.','Europe mein rail hartaal','Friday se 24 ghante ki hartaal. Kai international trains cancel ho sakti hain.'],
+['world','Middle East','Business','+9%',75,3,'Gulf airports see record holiday crowds','Passenger numbers are up 9%. Travellers are asked to arrive early.','Gulf airports par record bheed','Yaatri 9% badhe. Flight se kaafi pehle pahunchne ki salah.'],
+['world','Americas','Tech','2 hours',100,3,'Cloud outage affects US websites','Several sites were down for about two hours. Services are now normal.','US mein cloud outage','Kai websites 2 ghante band rahi. Ab service normal hai.'],
+['world','Africa','Business','2 GW',145,2,'Large solar park planned in Africa','The 2 GW project could power around a million homes once complete.','Africa mein bada solar park','2 GW ka project lagbhag 10 lakh gharon ko bijli de sakta hai.'],
+['world','Europe','Sports','3–1',65,5,'Late goals settle European final','Two goals in the last ten minutes sealed a 3–1 win.','European final mein aakhri minute ke goal','Aakhri 10 minute mein 2 goal, match 3–1 se khatam.']
+];
+const RAW=[
+['metro','Delhi','Transport','5 min',3,2,'Metro runs extra trains in Delhi cold','Peak trains will come every 5 minutes till Saturday.','Thand mein Delhi Metro ki extra trains','Saturday tak peak time mein har 5 minute par train.','Metro rail operator announces augmentation of peak-hour services in view of prevailing weather conditions','In a statement issued on Tuesday, the operator said additional train trips would be introduced on select corridors during morning and evening peak hours till Saturday, bringing headway down to five minutes…'],
+['other','Jaipur','Weather','4°C',6,3,'Jaipur may drop to 4°C tonight','Frost is possible on the outskirts. Cover plants and keep pets indoors.','Jaipur mein aaj raat 4 degree','Shehar ke bahar paala pad sakta hai. Paudhe dhak dein.','Mercury likely to dip further in parts of Rajasthan, ground frost warning for isolated pockets','Weather officials said the minimum temperature in and around Jaipur could settle near 4 degrees Celsius on Wednesday night with ground frost likely at isolated places…'],
+['world','Asia','Tech','1 hour',9,2,'New battery charges a car in one hour','Researchers in Asia say road tests begin next year.','1 ghante mein charge hogi car','Asia ke researchers agle saal road test shuru karenge.','Researchers unveil next-generation cell chemistry promising faster replenishment for electric vehicles','The team claims a full charge can be reached in approximately sixty minutes under laboratory conditions, with road trials scheduled to commence next year…']
+];
+const mk=(a,i,p)=>({id:p+i,g:a[0],p:a[1],c:a[2],k:a[3],m:a[4],n:a[5],t:a.slice(6,10),raw:a.slice(10)});
+const base=N.map((a,i)=>mk(a,i,'n')),queue=RAW.map((a,i)=>mk(a,i,'q'));
+let S={v:'news',tab:'india',g:'all',p:'',c:'',l:0,saved:['n4'],st:{},d:{}};
+const store=()=>{try{localStorage.aaj=JSON.stringify({l:S.l,saved:S.saved})}catch(e){}};
+const L=(e,h)=>S.l?h:e,cat=c=>CATS.find(x=>x[0]===c)[S.l];
+const draft=q=>S.d[q.id]||q.t;
+const all=()=>[...queue.filter(q=>S.st[q.id]==='pub').map(q=>({...q,t:draft(q)})),...base];
+const ago=m=>m<60?m+L(' min ago',' min pehle'):Math.floor(m/60)+L(' hr ago',' ghante pehle');
+const btn=(k,v,on,t)=>`<button data-${k}="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
+const save=s=>`<button class="save" data-save="${s.id}" aria-pressed="${S.saved.includes(s.id)}">${S.saved.includes(s.id)?'Saved':'Save'}</button>`;
+const meta=s=>`<p class="m">${esc(s.p)} · ${ago(s.m)}</p>`;
+const card=s=>`<article><h3>${esc(s.t[S.l*2])}</h3><p class="k">${esc(s.k)}</p><p class="s">${esc(s.t[S.l*2+1])}</p>${meta(s)}${save(s)}</article>`;
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const ground='<path d="M0 172Q200 158 400 172V190H0Z" fill="var(--near)"/>';
+const far='<path d="M0 172V128h34v-14h28v26h30V104h22v38h46v-20h30v26h50v-36h26v28h32V98h24v40h36v-18h42v52Z" fill="var(--far)"/>';
+const ART={
+gate:`<circle cx="300" cy="78" r="40" fill="var(--sun)"/>${far}<path fill="var(--near)" fill-rule="evenodd" d="M145 172V66h-6v-9h10V44h12v-9h78v9h12v13h10v9h-6v106ZM176 172h48V104a24 24 0 0 0-48 0ZM153 172h12v-38a6 6 0 0 0-12 0ZM235 172h12v-38a6 6 0 0 0-12 0Z"/><path d="M151 58h98M151 74h98" stroke="var(--far)" stroke-width="2"/><g fill="var(--field)" opacity=".7"><rect x="-10" y="146" width="230" height="9" rx="4"/><rect x="190" y="130" width="230" height="7" rx="3"/></g>${ground}`,
+bridge:`<circle cx="90" cy="84" r="36" fill="var(--sun)"/>${far}<g stroke="var(--near)" fill="none"><path d="M0 142H400" stroke-width="8"/><path d="M130 176 140 36 150 176M270 176 280 36 290 176" stroke-width="6"/>${rep(8,i=>`<path d="M140 ${44+i*7}L${126-i*16} 140M140 ${44+i*7}L${154+i*7} 140M280 ${44+i*7}L${294+i*16} 140M280 ${44+i*7}L${266-i*7} 140" stroke-width="1.5"/>`)}</g><path d="M0 166q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V190H0Z" fill="var(--near)"/>`,
+globe:`<circle cx="250" cy="150" r="128" fill="var(--near)"/><g fill="none" stroke="var(--far)" stroke-width="2.5"><ellipse cx="250" cy="150" rx="50" ry="128"/><ellipse cx="250" cy="150" rx="98" ry="128"/><path d="M250 22V190M128 110H372M126 150H374M151 70H349"/></g><g fill="var(--sun)"><circle cx="300" cy="78" r="6"/><circle cx="200" cy="110" r="6"/><circle cx="338" cy="138" r="6"/></g><path d="M200 110Q240 40 300 78Q340 90 338 138" fill="none" stroke="var(--sun)" stroke-width="3" stroke-dasharray="6 5"/>`,
+city:`<circle cx="310" cy="74" r="38" fill="var(--sun)"/>${far}<path fill="var(--near)" d="M40 174v-60h12v-10a16 16 0 0 1 32 0v10h12v60ZM112 174V84h36v90ZM160 174v-50h40v50ZM212 174V96l20-20 20 20v78ZM266 174v-44h44v44ZM322 174v-64h30v64ZM67 88V72h2v16Z"/><g fill="var(--far)">${rep(9,i=>`<rect x="${119+i%3*9}" y="${94+Math.floor(i/3)*18}" width="5" height="9"/>`)}</g>${ground}`};
+const scene=s=>ART[s.g==='world'?'globe':['Mumbai','Kolkata','Kochi'].includes(s.p)?'bridge':['Delhi','India'].includes(s.p)?'gate':'city'];
+function news(){
+ const w=S.tab==='world',g=w?'world':S.g,L0=all().filter(s=>w?s.g==='world':s.g!=='world'&&(g==='all'||s.g===g));
+ $('groups').hidden=w;$('groups').innerHTML=GROUPS.map(x=>btn('g',x[0],x[0]===S.g,x[1+S.l])).join('');
+ $('places').hidden=!PL[g];$('places').innerHTML=PL[g]?btn('p','',!S.p,L('All','Sab'))+PL[g].map(x=>btn('p',x,x===S.p,x)).join(''):'';
+ const here=L0.filter(s=>!S.p||s.p===S.p);
+ $('cats').innerHTML=btn('c','',!S.c,L('All news','Sab khabar'))+CATS.filter(c=>c[0]===S.c||here.some(s=>s.c===c[0])).map(c=>btn('c',c[0],c[0]===S.c,c[S.l])).join('');
+ const list=here.filter(s=>!S.c||s.c===S.c),h=list.find(s=>s.id==='n0')||list[0];
+ $('hero').hidden=!h;
+ if(h)$('hero').innerHTML=`<div class="w"><p class="k">${esc(h.k)}</p><h2>${esc(h.t[S.l*2])}</h2><p class="s">${esc(h.t[S.l*2+1])}</p><p class="m">${esc(h.p)} · ${cat(h.c)} · ${ago(h.m)} ${save(h)}</p></div><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(h)}</svg>`;
+ $('feed').innerHTML=CATS.map(c=>{const r=list.filter(s=>s!==h&&s.c===c[0]);return r.length?`<section><h2>${c[S.l]}</h2><div class="list">${r.map(card).join('')}</div></section>`:''}).join('')||`<p class="none">${h?L('That is all for this selection.','Yahan bas itni hi khabar hai.'):L('No stories here yet. Try All news.','Yahan abhi koi khabar nahi. Sab khabar dekhein.')}</p>`;
+}
+function kept(){const r=all().filter(s=>S.saved.includes(s.id));$('kept').innerHTML=`<h2>${L('Saved stories','Saved khabar')}</h2><div class="list">${r.map(card).join('')}</div>`+(r.length?'':`<p class="none">${L('Tap Save on any story to keep it here.','Kisi bhi khabar par Save dabayein.')}</p>`)}
+function desk(){
+ const left=queue.filter(q=>!S.st[q.id]).length;
+ $('desk').innerHTML=`<h2>${left?left+L(' stories to check',' khabar check karni hai'):L('All stories checked','Sab khabar check ho gayi')}</h2><p>${L('Each RSS item arrives with a short draft. Edit the draft, then publish it to the dashboard.','RSS se khabar aati hai, saath mein chhota draft. Draft theek karein, phir publish karein.')}</p>`+queue.map(q=>{
+ const st=S.st[q.id],t=draft(q);
+ if(st)return`<div class="item"><div><h3>${esc(t[S.l*2])}</h3><p class="m">${st==='pub'?L('Published to the dashboard','Dashboard par publish ho gayi'):L('Skipped','Chhod di')}</p></div><div class="btns"><button data-st="${q.id}:">Undo</button></div></div>`;
+ return`<div class="item"><div><p class="m">${L('From RSS','RSS se')} · ${q.p} · ${cat(q.c)} · ${ago(q.m)}</p><h3>${esc(q.raw[0])}</h3><p>${esc(q.raw[1])}</p></div><div>${[['Headline',70],[L('Summary','Chhoti khabar'),140]].map((f,i)=>{const id=q.id+'-'+i,v=t[S.l*2+i],a=`id="${id}" data-d="${i}" maxlength="${f[1]}"`;return`<label for="${id}">${f[0]}<span id="${id}-n">${v.length}/${f[1]}</span></label>`+(i?`<textarea rows="3" ${a}>${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`)}).join('')}<div class="btns"><button class="go" data-st="${q.id}:pub">Publish</button><button data-st="${q.id}:skip">Skip</button></div></div></div>`}).join('');
+}
+const IC={news:'<path d="M4 4h13v16H6a2 2 0 0 1-2-2ZM17 9h3v9a2 2 0 0 1-3 2M8 8h5M8 12h5M8 16h5"/>',kept:'<path d="M6 3h12v18l-6-5-6 5Z"/>',desk:'<path d="M4 20l1-5L16 4l4 4L9 19ZM13 7l4 4"/>'};
+function draw(){
+ document.documentElement.lang=S.l?'hi-Latn':'en';
+ $('date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ $('lang').textContent=L('Hinglish','English');
+ $('tabs').hidden=S.v!=='news';$('tabs').innerHTML=btn('tab','india',S.tab==='india','India')+btn('tab','world',S.tab==='world',L('World','Duniya'));
+ $('nav').innerHTML=[['news',L('News','Khabar')],['kept','Saved'],['desk','Editor']].map(x=>btn('v',x[0],x[0]===S.v,`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}`)).join('');
+ for(const v of['news','kept','desk'])$(v).hidden=v!==S.v;
+ ({news,kept,desk})[S.v]();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ const pos=['groups','places','cats'].map(i=>$(i).scrollLeft),key=Object.keys(d)[0],val=d[key];
+ if(b.id==='lang'){S.l=1-S.l;store()}
+ else if(key==='v'){S.v=val;scrollTo(0,0)}
+ else if(key==='tab'){S.tab=val;S.p=S.c='';S.g='all'}
+ else if(key==='g'){S.g=val;S.p=S.c=''}
+ else if(key==='p'){S.p=val;S.c=''}
+ else if(key==='c')S.c=val;
+ else if(key==='save'){S.saved=S.saved.includes(val)?S.saved.filter(x=>x!==val):[...S.saved,val];store()}
+ else if(key==='st'){const[i,s]=val.split(':');if(s)S.st[i]=s;else delete S.st[i]}
+ else return;
+ draw();['groups','places','cats'].forEach((i,n)=>$(i).scrollLeft=pos[n]);
+ if(b.id!=='lang')document.querySelector(`[data-${key}="${CSS.escape(val)}"]`)?.focus({preventScroll:true});
+});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.d)return;const id=t.id.split('-')[0],q=queue.find(x=>x.id===id),a=[...draft(q)];a[S.l*2+ +t.dataset.d]=t.value;S.d[id]=a;$(t.id+'-n').textContent=t.value.length+'/'+t.maxLength});
+const start=d=>{try{Object.assign(S,JSON.parse(localStorage.aaj||'{}'))}catch(e){}if(d&&d.v)Object.assign(S,d);draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
